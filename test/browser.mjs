@@ -65,7 +65,8 @@ export async function browser(url){
             child.kill();
             await exited;
         }
-        await rm(profile,{recursive:true,force:true});
+        // Linux runner 上 Chrome 残留子进程可能仍在写 profile，删除遇 ENOTEMPTY 需重试
+        await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:300});
     };
     try{
         let {targetId} = await send('Target.createTarget',{url:'about:blank'});
